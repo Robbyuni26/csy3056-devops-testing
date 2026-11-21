@@ -1,0 +1,30 @@
+Temporary defect introduced: the matcher checked contains but omitted may_contain.
+Command: .venv/bin/python -m pytest -q -m regression
+Exit code: 1
+
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_regression_may_contain_allergen_must_never_be_allowed __________
+
+    @pytest.mark.regression
+    def test_regression_may_contain_allergen_must_never_be_allowed():
+        """Protect against a regression that checks only the contains list."""
+        dish = {
+            "id": "REG-1",
+            "name": "Synthetic sample dish",
+            "contains": [],
+            "may_contain": ["sesame"],
+            "information_complete": True,
+            "verified": True,
+        }
+    
+        result = check_dish(dish, ["sesame"])
+    
+>       assert result.allowed is False
+E       AssertionError: assert True is False
+E        +  where True = Decision(dish_id='REG-1', allowed=True, reason='no_selected_allergen_match', matched_allergens=()).allowed
+
+tests/test_regression.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_regression.py::test_regression_may_contain_allergen_must_never_be_allowed
+1 failed, 14 deselected in 0.02s
