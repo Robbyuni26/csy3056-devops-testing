@@ -1,0 +1,26 @@
+[
+  {
+    "id": "GH-001",
+    "name": "Fictional jollof rice",
+    "contains": ["tomato"],
+    "may_contain": [],
+    "information_complete": true,
+    "verified": true
+  },
+  {
+    "id": "GH-002",
+    "name": "Fictional groundnut soup",
+    "contains": ["peanut"],
+    "may_contain": [],
+    "information_complete": true,
+    "verified": true
+  },
+  {
+    "id": "GH-003",
+    "name": "Fictional waakye special",
+    "contains": [],
+    "may_contain": [],
+    "information_complete": false,
+    "verified": false
+  }
+]
