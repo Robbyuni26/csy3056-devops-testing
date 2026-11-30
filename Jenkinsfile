@@ -1,8 +1,8 @@
 // Cross-platform pipeline: runs on a Windows node (bat) or a Linux node (sh).
-// run() picks the right shell, and VENV_PY points at the venv's Python,
+// runCmd() picks the right shell, and VENV_PY points at the venv's Python,
 // which lives in .venv\Scripts on Windows and .venv/bin on Linux.
 
-def run(String command) {
+def runCmd(String command) {
     if (isUnix()) {
         sh command
     } else {
@@ -30,7 +30,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                run 'git rev-parse --short HEAD'
+                script { runCmd 'git rev-parse --short HEAD' }
             }
         }
 
@@ -54,19 +54,19 @@ pipeline {
                         '''
                     }
                 }
-                run "${venvPython()} -m pip install -r requirements.txt"
+                script { runCmd "${venvPython()} -m pip install -r requirements.txt" }
             }
         }
 
         stage('Source validation') {
             steps {
-                run "${venvPython()} -m compileall -q src tests scripts"
+                script { runCmd "${venvPython()} -m compileall -q src tests scripts" }
             }
         }
 
         stage('Unit tests') {
             steps {
-                run "${venvPython()} -m pytest -m \"not integration and not regression\" --junitxml=reports/unit.xml"
+                script { runCmd "${venvPython()} -m pytest -m \"not integration and not regression\" --junitxml=reports/unit.xml" }
             }
             post {
                 always {
@@ -77,7 +77,7 @@ pipeline {
 
         stage('Integration tests') {
             steps {
-                run "${venvPython()} -m pytest -m integration --junitxml=reports/integration.xml"
+                script { runCmd "${venvPython()} -m pytest -m integration --junitxml=reports/integration.xml" }
             }
             post {
                 always {
@@ -88,7 +88,7 @@ pipeline {
 
         stage('Regression tests') {
             steps {
-                run "${venvPython()} -m pytest -m regression --junitxml=reports/regression.xml"
+                script { runCmd "${venvPython()} -m pytest -m regression --junitxml=reports/regression.xml" }
             }
             post {
                 always {
@@ -99,15 +99,15 @@ pipeline {
 
         stage('Package release') {
             steps {
-                run "${venvPython()} scripts/package_release.py"
+                script { runCmd "${venvPython()} scripts/package_release.py" }
                 archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true
             }
         }
 
         stage('Build and run Docker image') {
             steps {
-                run "docker build --tag ${env.IMAGE_TAG} ."
-                run "docker run --rm ${env.IMAGE_TAG} peanut"
+                script { runCmd "docker build --tag ${env.IMAGE_TAG} ." }
+                script { runCmd "docker run --rm ${env.IMAGE_TAG} peanut" }
             }
         }
     }
