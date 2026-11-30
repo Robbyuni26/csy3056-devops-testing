@@ -1,5 +1,5 @@
 // Cross-platform pipeline: runs on a Windows node (bat) or a Linux node (sh).
-// runCmd() picks the right shell, and VENV_PY points at the venv's Python,
+// runCmd() picks the right shell, and venvPython() returns the venv's Python,
 // which lives in .venv\Scripts on Windows and .venv/bin on Linux.
 
 def runCmd(String command) {
