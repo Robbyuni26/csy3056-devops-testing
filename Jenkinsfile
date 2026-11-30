@@ -1,3 +1,19 @@
+// Cross-platform pipeline: runs on a Windows node (bat) or a Linux node (sh).
+// run() picks the right shell, and VENV_PY points at the venv's Python,
+// which lives in .venv\Scripts on Windows and .venv/bin on Linux.
+
+def run(String command) {
+    if (isUnix()) {
+        sh command
+    } else {
+        bat command
+    }
+}
+
+def venvPython() {
+    return isUnix() ? '.venv/bin/python' : '.venv\\Scripts\\python.exe'
+}
+
 pipeline {
     agent any
 
@@ -7,7 +23,6 @@ pipeline {
     }
 
     options {
-        timestamps()
         disableConcurrentBuilds()
     }
 
@@ -15,28 +30,43 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-                sh 'git rev-parse --short HEAD'
+                run 'git rev-parse --short HEAD'
             }
         }
 
         stage('Install dependencies') {
             steps {
-                sh 'python3 --version'
-                sh 'python3 -m venv .venv'
-                sh '.venv/bin/python -m pip install -r requirements.txt'
-                sh 'mkdir -p reports'
+                script {
+                    if (isUnix()) {
+                        sh 'python3 --version'
+                        sh 'python3 -m venv .venv'
+                    } else {
+                        // Prefer the Windows "py" launcher; fall back to "python".
+                        bat '''
+                            where py >nul 2>nul
+                            if %ERRORLEVEL% EQU 0 (
+                                py -3 --version
+                                py -3 -m venv .venv
+                            ) else (
+                                python --version
+                                python -m venv .venv
+                            )
+                        '''
+                    }
+                }
+                run "${venvPython()} -m pip install -r requirements.txt"
             }
         }
 
         stage('Source validation') {
             steps {
-                sh '.venv/bin/python -m compileall -q src tests scripts'
+                run "${venvPython()} -m compileall -q src tests scripts"
             }
         }
 
         stage('Unit tests') {
             steps {
-                sh '.venv/bin/python -m pytest -m "not integration and not regression" --junitxml=reports/unit.xml'
+                run "${venvPython()} -m pytest -m \"not integration and not regression\" --junitxml=reports/unit.xml"
             }
             post {
                 always {
@@ -47,7 +77,7 @@ pipeline {
 
         stage('Integration tests') {
             steps {
-                sh '.venv/bin/python -m pytest -m integration --junitxml=reports/integration.xml'
+                run "${venvPython()} -m pytest -m integration --junitxml=reports/integration.xml"
             }
             post {
                 always {
@@ -58,7 +88,7 @@ pipeline {
 
         stage('Regression tests') {
             steps {
-                sh '.venv/bin/python -m pytest -m regression --junitxml=reports/regression.xml'
+                run "${venvPython()} -m pytest -m regression --junitxml=reports/regression.xml"
             }
             post {
                 always {
@@ -69,22 +99,22 @@ pipeline {
 
         stage('Package release') {
             steps {
-                sh '.venv/bin/python scripts/package_release.py'
+                run "${venvPython()} scripts/package_release.py"
                 archiveArtifacts artifacts: 'dist/*.zip', fingerprint: true
             }
         }
 
         stage('Build and run Docker image') {
             steps {
-                sh 'docker build --tag "$IMAGE_TAG" .'
-                sh 'docker run --rm "$IMAGE_TAG" peanut'
+                run "docker build --tag ${env.IMAGE_TAG} ."
+                run "docker run --rm ${env.IMAGE_TAG} peanut"
             }
         }
     }
 
     post {
         always {
-            echo "Pipeline completed for ${IMAGE_TAG} (build ${BUILD_NUMBER})"
+            echo "Pipeline completed for ${env.IMAGE_TAG} (build ${env.BUILD_NUMBER})"
         }
     }
 }

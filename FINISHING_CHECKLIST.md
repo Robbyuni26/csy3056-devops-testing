@@ -12,7 +12,7 @@ The local project files and tests are prepared. Complete these account-based ste
 ## Jenkins
 
 1. Configure a Pipeline job that retrieves the public GitHub repository and uses its `Jenkinsfile`.
-2. Use a Linux agent with Python 3.11, `venv`, Git and Docker available. Confirm the Jenkins agent can run Docker.
+2. Use a Jenkins agent (Windows or Linux) with Python 3.11+, Git and Docker available. The Jenkinsfile picks `bat` or `sh` automatically. Confirm the agent can run Docker (on Windows, Docker Desktop must be running).
 3. Run the feature-branch build and capture the stage view and console output showing the regression stage fail and later release stages not run.
 4. Push the correction and capture the successful build, test reports, archived ZIP, Docker tag and container output.
 5. Record the build numbers and commit hashes, then add them to the report and video.
