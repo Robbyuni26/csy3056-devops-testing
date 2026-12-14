@@ -1,0 +1,22 @@
+[
+  {
+    "dish_id": "GH-001",
+    "allowed": true,
+    "reason": "no_selected_allergen_match",
+    "matched_allergens": []
+  },
+  {
+    "dish_id": "GH-002",
+    "allowed": false,
+    "reason": "allergen_match",
+    "matched_allergens": [
+      "peanut"
+    ]
+  },
+  {
+    "dish_id": "GH-003",
+    "allowed": false,
+    "reason": "information_unknown",
+    "matched_allergens": []
+  }
+]
