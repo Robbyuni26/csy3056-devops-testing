@@ -47,7 +47,7 @@ The script reads `VERSION` and creates a ZIP in `dist/`. Jenkins supplies a buil
 
 ## Jenkins and Docker
 
-The Jenkinsfile expects a Linux agent with Python 3.11, `venv`, Git and Docker available. Configure a Jenkins Pipeline job to use this GitHub repository and its Jenkinsfile. The pipeline runs source validation and all test groups before it archives a versioned ZIP or builds/runs the tagged image. Docker images use `allergen-checker:<version>-<build number>`.
+The Jenkinsfile runs on a Windows or Linux agent with Python 3.11+, Git and Docker available; it picks `bat` or `sh` automatically (on Windows, Docker Desktop must be running). Configure a Jenkins Pipeline job to use this GitHub repository and its Jenkinsfile. The pipeline runs source validation and all test groups before it archives a versioned ZIP or builds/runs the tagged image. Docker images use `allergen-checker:<version>-<build number>`.
 
 Capture real evidence from Jenkins after configuring the job: repository/PR history, a failed build caused by a failing required test, the subsequent successful build, stage view and console output, archived ZIP, image build and container output. Do not claim these runs occurred until you have completed them.
 

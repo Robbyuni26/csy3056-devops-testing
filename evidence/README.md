@@ -1,20 +1,23 @@
-# Evidence status
+# Evidence
 
-## Captured locally
+## Local test outputs (in this folder)
 
-- `pytest-all.txt`: complete local test suite.
+- `pytest-all.txt`: complete local test suite (15 tests).
 - `pytest-integration.txt`: integration marker run.
 - `pytest-regression.txt`: regression marker run.
-- `regression-failure-local.txt` and `regression-pass-local.txt`: local demonstration that omitting the `may_contain` check fails the regression test, followed by a passing run after restoring the correct code.
+- `regression-failure-local.txt` and `regression-pass-local.txt`: local run showing that checking only `contains` fails the regression test, then passes after the `may_contain` check is restored.
 - `local-demo-output.json`: sample component output for the selected allergen `peanut`.
 
-## Still required from your own GitHub/Jenkins/Docker setup
+## Jenkins and Docker evidence
 
-- Public GitHub repository URL, meaningful commit history, feature branch and merged pull request.
-- Jenkins Stage View and console output.
-- A failed Jenkins build caused by the regression defect, followed by a successful build linked to the corrective commit.
-- Jenkins archived versioned ZIP and tagged Docker image.
-- Docker build and running-container output. Docker is not installed in the current workspace, so no image was built here.
-- Video demonstration URL (maximum 10 minutes) and accessible permissions.
+Jenkins (2.591, Windows 11 built-in node) builds this repository with the `Jenkinsfile`. Screenshots of these builds are included in the NILE submission ZIP.
 
-Replace this checklist with the actual evidence and remove items that no longer apply before submitting.
+| Build | Branch | Commit | Result |
+|---|---|---|---|
+| #5 | main | (initial commit only) | Failed: no Jenkinsfile on `main` yet |
+| #6 | main | `dfb3888` (PR #2 merge) | Passed all stages, built and ran image `allergen-checker:0.1.0-6` |
+| #7 to #9 | feature/regression-demo | `243fe57` (deliberate defect: checks only `contains`) | Failed at Unit tests on `test_may_contain_match_is_blocked`; packaging and Docker stages did not run |
+| #10 | feature/regression-demo | `1412e84` (fix) | Passed, archived `allergen-checker-0.1.0-build-10.zip` |
+| #12 | main | `246c763` (PR #3 merge) | Passed, archived `allergen-checker-0.1.0-build-12.zip` |
+
+The Docker image was also listed with `docker images allergen-checker` and run with `docker run --rm allergen-checker:0.1.0-6 peanut`, which blocks GH-002 (`allergen_match`) and GH-003 (`information_unknown`) and allows GH-001.
