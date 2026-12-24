@@ -67,7 +67,7 @@ def check_dish(dish: Mapping[str, Any], customer_allergens: Iterable[str]) -> De
         if "may_contain" in dish
         else set()
     )
-    matches = selected.intersection(contains )
+    matches = selected.intersection(contains | may_contain)
     if matches:
         return Decision(
             dish_id=dish_id,
