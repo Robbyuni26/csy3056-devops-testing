@@ -4,9 +4,10 @@ A small Python coursework prototype that decides whether a fictional menu item m
 
 ## Decision rules
 
-- Block a dish when a selected allergen appears in either `contains` or `may_contain`.
-- Block a dish as `information_unknown` when allergen fields are missing, the record is incomplete, or it is not verified.
-- Allow a dish only when both allergen lists are present and valid, `information_complete` and `verified` are exactly `true`, and there is no selected allergen match.
+- Block a dish when a selected allergen appears in either `contains` or `may_contain`. Different names for the same allergen match each other, so `peanut`, `peanuts`, `groundnut` and `groundnuts` are treated as one allergen.
+- Block a dish as `unrecognised_allergen` when the customer enters a word the checker does not know, such as a typo. The accepted names are listed in `ALLERGEN_NAMES` in `src/component.py`.
+- Block a dish as `information_unknown` when allergen fields are missing, the record is incomplete, it is not verified, or it lists an allergen word the checker does not know.
+- Allow a dish only when both allergen lists are present and valid, `information_complete` and `verified` are exactly `true`, every allergen word is recognised, and there is no selected allergen match.
 - Invalid data types raise `ValueError` rather than being silently treated as safe.
 
 All comparisons ignore letter case and surrounding whitespace. The prototype does not store customer identities or provide medical advice.
@@ -49,7 +50,7 @@ The script reads `VERSION` and creates a ZIP in `dist/`. Jenkins supplies a buil
 
 The Jenkinsfile runs on a Windows or Linux agent with Python 3.11+, Git and Docker available; it picks `bat` or `sh` automatically (on Windows, Docker Desktop must be running). Configure a Jenkins Pipeline job to use this GitHub repository and its Jenkinsfile. The pipeline runs source validation and all test groups before it archives a versioned ZIP or builds/runs the tagged image. Docker images use `allergen-checker:<version>-<build number>`.
 
-Capture real evidence from Jenkins after configuring the job: repository/PR history, a failed build caused by a failing required test, the subsequent successful build, stage view and console output, archived ZIP, image build and container output. Do not claim these runs occurred until you have completed them.
+Build results and the commits they ran on are recorded in [evidence/README.md](evidence/README.md).
 
 ## Safety and data limits
 
