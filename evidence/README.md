@@ -2,11 +2,12 @@
 
 ## Local test outputs (in this folder)
 
-- `pytest-all.txt`: complete local test suite (15 tests).
+- `pytest-all.txt`: complete local test suite (21 tests).
 - `pytest-integration.txt`: integration marker run.
 - `pytest-regression.txt`: regression marker run.
 - `regression-failure-local.txt` and `regression-pass-local.txt`: local run showing that checking only `contains` fails the regression test, then passes after the `may_contain` check is restored.
 - `local-demo-output.json`: sample component output for the selected allergen `peanut`.
+- `local-groundnut-output.json`: the same menu checked with `groundnut`, which now blocks GH-002 (groundnut soup).
 
 ## Jenkins and Docker evidence
 
