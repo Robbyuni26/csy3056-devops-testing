@@ -86,3 +86,32 @@ def test_empty_customer_selection_allows_complete_verified_dish(verified_dish):
 def test_invalid_inputs_raise_clear_error(dish, selected):
     with pytest.raises(ValueError):
         check_dish(dish, selected)
+
+
+@pytest.mark.parametrize("customer_word", ["peanuts", "groundnut", "groundnuts"])
+def test_other_names_for_peanut_are_blocked(verified_dish, customer_word):
+    """Groundnut is another name for peanut, so every name must block the dish."""
+    verified_dish["contains"] = ["peanut"]
+
+    result = check_dish(verified_dish, [customer_word])
+
+    assert result.allowed is False
+    assert result.reason == "allergen_match"
+    assert result.matched_allergens == (customer_word,)
+
+
+def test_unrecognised_customer_word_is_blocked(verified_dish):
+    """A typo must not be treated as 'no allergen found'."""
+    result = check_dish(verified_dish, ["penut"])
+
+    assert result.allowed is False
+    assert result.reason == "unrecognised_allergen"
+
+
+def test_unrecognised_word_in_dish_record_is_blocked(verified_dish):
+    verified_dish["contains"] = ["penut"]
+
+    result = check_dish(verified_dish, ["peanut"])
+
+    assert result.allowed is False
+    assert result.reason == "information_unknown"
