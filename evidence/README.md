@@ -20,5 +20,11 @@ Jenkins (2.591, Windows 11 built-in node) builds this repository with the `Jenki
 | #7 to #9 | feature/regression-demo | `243fe57` (deliberate defect: checks only `contains`) | Failed at Unit tests on `test_may_contain_match_is_blocked`; packaging and Docker stages did not run |
 | #10 | feature/regression-demo | `1412e84` (fix) | Passed, archived `allergen-checker-0.1.0-build-10.zip` |
 | #12 | main | `246c763` (PR #3 merge) | Passed, archived `allergen-checker-0.1.0-build-12.zip` |
+| #13 and #14 | claude/project-thread-ad11np | `d6c44de` (tests only, added after finding that `groundnut` was allowed for a peanut dish) | Failed at Unit tests: 5 failed, 13 passed; later stages did not run |
+| #15 and #16 | claude/project-thread-ad11np | `247ae6d` (includes the fix, `2638996`) | Passed all stages, 21 tests |
+
+The build of `main` after PR #5 is merged is shown in the NILE submission.
 
 The Docker image was also listed with `docker images allergen-checker` and run with `docker run --rm allergen-checker:0.1.0-6 peanut`, which blocks GH-002 (`allergen_match`) and GH-003 (`information_unknown`) and allows GH-001.
+
+After the fix, `docker run --rm allergen-checker:0.1.0-15 groundnut` also blocks GH-002 (`allergen_match`).
