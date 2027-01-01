@@ -14,6 +14,49 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 
+# Every accepted name points to one standard name, so "groundnut" and "peanuts"
+# are treated as the same allergen. Any word not listed here is not recognised,
+# and the dish is blocked. General words such as "nuts" are left out on purpose,
+# because they could mean tree nuts, peanuts or both.
+ALLERGEN_NAMES = {
+    "peanut": "peanut",
+    "peanuts": "peanut",
+    "groundnut": "peanut",
+    "groundnuts": "peanut",
+    "tree nut": "tree nut",
+    "tree nuts": "tree nut",
+    "sesame": "sesame",
+    "sesame seed": "sesame",
+    "sesame seeds": "sesame",
+    "milk": "milk",
+    "dairy": "milk",
+    "egg": "egg",
+    "eggs": "egg",
+    "fish": "fish",
+    "crustacean": "crustacean",
+    "crustaceans": "crustacean",
+    "mollusc": "mollusc",
+    "molluscs": "mollusc",
+    "soy": "soya",
+    "soya": "soya",
+    "soybean": "soya",
+    "soybeans": "soya",
+    "gluten": "gluten",
+    "wheat": "gluten",
+    "barley": "gluten",
+    "rye": "gluten",
+    "oats": "gluten",
+    "celery": "celery",
+    "mustard": "mustard",
+    "lupin": "lupin",
+    "sulphites": "sulphites",
+    "sulphur dioxide": "sulphites",
+    # Not one of the 14 UK regulated allergens, but used in the sample menu.
+    "tomato": "tomato",
+    "tomatoes": "tomato",
+}
+
+
 @dataclass(frozen=True)
 class Decision:
     """The outcome and explanation returned for one dish."""
@@ -40,9 +83,11 @@ def _normalise_allergens(values: Any, field_name: str) -> set[str]:
 def check_dish(dish: Mapping[str, Any], customer_allergens: Iterable[str]) -> Decision:
     """Decide whether a dish may be recommended under the prototype rules.
 
-    Known ``contains`` and ``may_contain`` matches are blocked. Missing,
-    incomplete, or unverified information is also blocked. Only complete,
-    verified information with no matching allergen is allowed.
+    Known ``contains`` and ``may_contain`` matches are blocked, including when
+    the customer uses another name for the same allergen. A customer word that
+    is not in ``ALLERGEN_NAMES`` is blocked. Missing, incomplete, unverified, or
+    unrecognised dish information is also blocked. Only complete, verified
+    information with no matching allergen is allowed.
 
     Invalid data types raise ``ValueError`` so malformed records are visible
     during validation instead of being silently interpreted as safe.
@@ -67,7 +112,9 @@ def check_dish(dish: Mapping[str, Any], customer_allergens: Iterable[str]) -> De
         if "may_contain" in dish
         else set()
     )
-    matches = selected.intersection(contains | may_contain)
+    dish_words = contains | may_contain
+    dish_allergens = {ALLERGEN_NAMES.get(word, word) for word in dish_words}
+    matches = {word for word in selected if ALLERGEN_NAMES.get(word, word) in dish_allergens}
     if matches:
         return Decision(
             dish_id=dish_id,
@@ -76,8 +123,12 @@ def check_dish(dish: Mapping[str, Any], customer_allergens: Iterable[str]) -> De
             matched_allergens=tuple(sorted(matches)),
         )
 
+    if any(word not in ALLERGEN_NAMES for word in selected):
+        return Decision(dish_id=dish_id, allowed=False, reason="unrecognised_allergen")
+
     if (
         not information_fields_present
+        or any(word not in ALLERGEN_NAMES for word in dish_words)
         or dish.get("information_complete") is not True
         or dish.get("verified") is not True
     ):
